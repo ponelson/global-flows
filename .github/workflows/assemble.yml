@@ -1,0 +1,25 @@
+name: assemble
+on:
+  push:
+    paths:
+      - 'parts/**'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble
+        run: |
+          if [ -f parts/part4.txt ]; then
+            cat parts/part0.txt parts/part1.txt parts/part2.txt parts/part3.txt parts/part4.txt | base64 -d > index.html
+            sha256sum index.html
+            git rm -r -q parts
+            git rm -q .github/workflows/assemble.yml
+            git config user.name "github-actions"
+            git config user.email "actions@github.com"
+            git add index.html
+            git commit -m "Assemble index.html"
+            git push
+          fi
